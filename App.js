@@ -1,27 +1,41 @@
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
+import { useState } from 'react';
 const TAILLE = 5;
 
-export default function App() {
-  const cases = Array( TAILLE * TAILLE).fill(null);
+function initPlateau()
+{
+  const plateau = Array (25).fill(null);
+  for (let i = 0; i < 25 ;i++ )
+   {
+    if( i === 12) continue;
+    const rangee = Math.floor(i / 5);
+    const col = i % 5;
+    if (rangee <= 1) plateau[i] = 1;
+    else if (rangee >= 3) plateau[i] = 2;
+    else if (rangee === 2) {
+      if (col <= 1) plateau[i] = 1;
+      else if (col >= 3) plateau[i] = 2;
+      }
+    }
+    return plateau;
+}
 
-    function getCouleur(index) {
-    const rangee = Math.floor(index / 5);
-    if (index === 12) return '#ddd';
-    if (rangee <= 1) return '#185FA5';
-    if (rangee >= 3) return '#A32D2D';
-    return '#fff';
-  }
+
+export default function App() {
+  const [plateau, setPlateau] = useState(() => initPlateau());
   return(
     <View style={styles.container}>
       <Text style={styles.titre}>Jeux 12 pions</Text>
       <View style={styles.grille}>
-        {cases.map((_, index) => (
+        {plateau.map((valeur, index) => (
           <TouchableOpacity
             key={index}
-            style={[styles.case, { backgroundColor: getCouleur(index)}]}
+            style={[styles.case, index === 12 && { backgroundColor: '#ddd' }]}
             onPress={() => console.log('Case cliquée :', index)}
           >
-            <Text style={styles.index}>{index}</Text>
+            {valeur !== null && (
+              <View style={[styles.pion, { backgroundColor: valeur === 1 ? '#185FA5' : '#A32D2D' }]} />
+            )}
           </TouchableOpacity>
         ))}
       </View>
@@ -44,18 +58,23 @@ const styles = StyleSheet.create({
   grille: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    width: 320,
+    paddingHorizontal: 10,
+    width: '100%',
+    borderWidth: 1,
+    borderColor: '#ccc',
   },
   case: {
-    width: 60,
-    height: 60,
+    width: '20%',
+    height: 64,
     borderWidth: 1,
     borderColor: '#ccc',
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: '#fff'
   },
-  index: {
-    fontSize: 12,
-    color: '#999',
+  pion: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
   },
 });
